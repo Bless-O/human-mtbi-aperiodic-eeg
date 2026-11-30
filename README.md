@@ -1,32 +1,40 @@
 # Parameterized Resting-State EEG in Mild & Chronic TBI
 
-An automated BIDS-to-`specparam` pipeline analyzing resting-state EEG from OpenNeuro [`ds003522`](https://openneuro.org/datasets/ds003522) (*N* = 96: Controls, Sub-acute mTBI, and Chronic TBI) to separate broadband aperiodic (1/*f*) activity from periodic alpha oscillations across acute and longitudinal recovery timepoints.
+An automated BIDS-to-`specparam` pipeline analyzing resting-state EEG from OpenNeuro [`ds003522`](https://openneuro.org/datasets/ds003522) (*N* = 96: Controls, Sub-acute mTBI, and Chronic TBI). It separates broadband aperiodic (1/*f*) activity from periodic alpha oscillations at baseline and across follow-up sessions. The cross-sectional alpha result replicates Nwakamma et al. (2024) on the same dataset; the age-adjusted aperiodic analysis, the Chronic TBI comparison, and the longitudinal attrition audit extend it.
 
 ## Key Findings
 
-### 1. Testing the 1/*f* E/I Hypothesis Reveals a Double Dissociation (`ses-01`, *N* = 93 QC-passed)
-This project started from a specific hypothesis: if mild TBI disrupts cortical Excitation/Inhibition (E/I) balance, it should flatten the broadband aperiodic (1/*f*) spectral slope in resting-state EEG. Testing this directly with spectral parameterization (`specparam`, 2–40 Hz) falsified the 1/*f*–TBI hypothesis—and in doing so, exposed a clean double dissociation between normal aging and TBI that standard FFT band-power analyses conflate:
+### 1. Aperiodic parameters tracked age; posterior IAF differed by group (`ses-01`, *N* = 93 QC-passed)
+The starting hypothesis was that, if mild TBI shifts cortical excitation/inhibition (E/I) balance, it should flatten the aperiodic (1/*f*) exponent, an indirect proxy for E/I balance.
 
-* **Aperiodic (1/*f* Exponent & Offset) → Tracks Aging, Not TBI:** Contrary to the initial E/I flattening hypothesis, neither Sub-acute mTBI nor Chronic TBI differs from Controls in Eyes-Closed or Eyes-Open rest once adjusted for age and sex in a Linear Mixed-Effects Model (*p* > 0.52). An apparent raw drop in Chronic TBI was explained entirely by an age confound: age strongly flattens the 1/*f* exponent (*β* = −0.010/yr, *p* < 0.001) and lowers offset (*p* < 0.001).
-* **Periodic (Posterior Alpha Frequency) → Tracks TBI Slowing, Not Aging:** Once the age-driven 1/*f* background is factored out, TBI separates cleanly from Controls in the periodic component. Eyes-Closed posterior Individual Alpha Frequency (IAF, 7–13 Hz) is significantly slowed in TBI (**−0.45 Hz** pooled TBI, *p* = 0.042; **−0.56 Hz** in Sub-acute mTBI at high-resolution `n_fft=2000`, *p* = 0.012), independent of age (*p* = 0.55) and sex (*p* = 0.31), with no change in alpha peak power (*p* > 0.56).
+* **Aperiodic (exponent & offset):** Neither Sub-acute mTBI nor Chronic TBI differed from Controls in Eyes-Closed or Eyes-Open rest after adjusting for age and sex (LMM; Sub-acute mTBI *β* = [ ], 95% CI [ ]; Chronic TBI *β* = [ ], 95% CI [ ]; all *p* > 0.52). The data did not support the hypothesis, although a null result at this sample size cannot exclude a small effect. The raw drop in Chronic TBI coincided with that group being older (mean 35.3 vs. 30.7 years in Controls); age was associated with a lower exponent (*β* = −0.010/yr, *p* < 0.001) and lower offset (*p* < 0.001).
+* **Periodic (posterior alpha):** Eyes-Closed posterior Individual Alpha Frequency (IAF, 7–13 Hz) was lower in TBI than in Controls: −0.45 Hz pooled TBI (95% CI −0.89 to −0.02, *p* = 0.042; OLS adjusted for age and sex). In a separate specification (zero-padded Welch, Sub-acute mTBI vs. Controls only) the difference was −0.56 Hz (95% CI −1.00 to −0.13, *p* = 0.012). Age (*p* = 0.55) and sex (*p* = 0.31) were not associated with IAF, and alpha peak power did not differ (*p* > 0.56). This is consistent with the aperiodic-adjusted alpha slowing reported by Nwakamma et al. (2024), who used a frontoparietal network rather than a posterior ROI.
+* **Caveats:** The two components behave differently here, but this is not a formal dissociation: no group × component interaction was tested, and non-significant terms are not evidence of zero effect. The alpha analysis was run after the aperiodic exponent and offset showed no group effect, and *p*-values are uncorrected across these analyses; the alpha result draws its weight mainly from replicating prior work.
 
-![Double Dissociation](figures/fig1_double_dissociation.png)
+![Aperiodic and alpha parameters by group](figures/fig1_double_dissociation.png)
 
-### 2. Longitudinal Recovery Audit (`ses-01` → `ses-02` → `ses-03`)
-A standard LMM across all available sessions (*n* = 175 recordings) yields a significant `Group × Session` interaction (*p* = 0.025 at ~2 months; *p* = 0.003 at ~4 months), superficially resembling full alpha recovery. However, a paired completer and attrition audit reveals two confounds driving the apparent rebound:
+### 2. Longitudinal Attrition Audit (`ses-01` → `ses-02` → `ses-03`)
+A standard LMM across all available sessions (*n* = 175 recordings) yields a significant `Group × Session` interaction (*p* = 0.025 at ~2 months; *p* = 0.003 at ~4 months), which on its face suggests alpha recovery. A paired completer and attrition audit shows that this interaction cannot be read as within-subject recovery:
 
-* **Informative Attrition (Survivor Bias):** Sub-acute mTBI participants who dropped out after `ses-01` (*n* = 15) had a **0.51 Hz slower** baseline IAF (**9.70 Hz**) than those who returned for `ses-02` (*n* = 29, **10.21 Hz**).
-* **Control Habituation:** Paired Controls (*n* = 24) showed a significant downward drift of **−0.178 Hz** between `ses-01` and `ses-02` (*t* = −3.26, *p* = 0.0034).
-* **Within-Subject mTBI Change:** Paired Sub-acute mTBI completers (*n* = 28) showed a modest, non-significant upward trend (**+0.191 Hz**, *t* = +1.40, *p* = 0.172).
+* **Informative attrition:** Sub-acute mTBI participants who dropped out after `ses-01` (*n* = 15) had a 0.51 Hz slower baseline IAF (9.70 Hz) than those who returned for `ses-02` (*n* = 29, 10.21 Hz).
+* **Control drift:** Paired Controls (*n* = 24) showed a downward shift of −0.178 Hz between `ses-01` and `ses-02` (*t* = −3.26, *p* = 0.0034). The cause was not tested; reduced novelty or arousal at repeat visits is one possibility.
+* **Within-subject mTBI change:** Paired Sub-acute mTBI completers (*n* = 28) showed a non-significant upward shift (+0.191 Hz, *t* = +1.40, *p* = 0.172).
 
 ![Longitudinal Trajectory and Attrition](figures/fig2_longitudinal_and_attrition.png)
 
 ## Pipeline & Methods
 
 1. **Data Ingestion:** Automated BIDS fetching via `openneuro-py` (`ds003522`), isolating embedded 2-minute Eyes-Open (`S  1`) and Eyes-Closed (`S  3`) resting blocks from EEGLAB (`.set`/`.fdt`) recordings.
-2. **Preprocessing (`MNE-Python` + `mne-icalabel`):** 250 Hz resampling, 1–100 Hz FIR bandpass + 60 Hz notch filtering, robust MAD-based bad-channel interpolation, average referencing, and Extended Infomax ICA with automated ICLabel artifact rejection (*p* ≥ 0.70).
-3. **Spectral Parameterization (`specparam`):** Welch PSD (`n_fft=2000`, 0.125 Hz resolution for longitudinal IAF) fitted over 2–40 Hz with an *R*² ≥ 0.90 quality-control threshold.
-4. **Statistical Modeling (`statsmodels`):** Linear Mixed-Effects Models (subject random intercepts, age/sex covariates) and paired within-subject sensitivity checks.
+2. **Preprocessing (`MNE-Python` + `mne-icalabel`):**
+   * *Aperiodic analysis:* 250 Hz resampling, 1–100 Hz FIR bandpass + 60 Hz notch, robust MAD-based bad-channel interpolation, average referencing, and Extended Infomax ICA with automated ICLabel artifact rejection (*p* ≥ 0.70).
+   * *Alpha analyses:* posterior ROI only (O1, Oz, O2, PO3, PO4, P3, Pz, P4), 250 Hz resampling, 1–45 Hz FIR bandpass, 2 s Eyes-Closed epochs; no ICA or bad-channel interpolation. The longitudinal IAF specification additionally re-referenced to the average of these eight posterior channels.
+3. **Spectral Parameterization (`specparam`):** Welch PSD fitted over 2–40 Hz with an *R*² ≥ 0.90 quality-control threshold. The longitudinal IAF specification used `n_fft=2000` on 2 s segments; this zero-padding gives 0.125 Hz bin spacing but does not improve the underlying 0.5 Hz frequency resolution.
+4. **Statistical Modeling (`statsmodels`):** Linear Mixed-Effects Models with subject random intercepts for aperiodic ROI parameters and longitudinal IAF; OLS for cross-sectional IAF (one posterior ROI value per subject); age and sex covariates throughout; paired *t*-tests for completer sensitivity checks.
+
+## Data & Prior Work
+
+* **Dataset:** [copy the citation from the "How to Cite" box on the ds003522 OpenNeuro page]
+* **Prior finding replicated:** Nwakamma, M. C., Stillman, A. M., Gabard-Durnam, L. J., Cavanagh, J. F., Hillman, C. H., & Morris, T. P. (2024). Slowing of parameterized resting-state electroencephalography after mild traumatic brain injury. *Neurotrauma Reports*, 5(1), 448–461. https://doi.org/10.1089/neur.2024.0004
 
 ## Repository Structure
 
@@ -41,3 +49,4 @@ A standard LMM across all available sessions (*n* = 175 recordings) yields a sig
 │   ├── fig1_double_dissociation.png
 │   └── fig2_longitudinal_and_attrition.png
 └── README.md
+```
