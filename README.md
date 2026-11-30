@@ -14,7 +14,7 @@ The starting hypothesis was that, if mild TBI shifts cortical excitation/inhibit
 ![Aperiodic and alpha parameters by group](figures/fig1_double_dissociation.png)
 
 ### 2. Longitudinal Attrition Audit (`ses-01` → `ses-02` → `ses-03`)
-A standard LMM across all available sessions (*n* = 175 recordings) yields a significant `Group × Session` interaction (*p* = 0.025 at ~2 months; *p* = 0.003 at ~4 months), which on its face suggests alpha recovery. A paired completer and attrition audit shows that this interaction cannot be read as within-subject recovery:
+Follow-up sessions took place ~2 months (range 1.5–3) and ~4 months (range 3–5) after `ses-01`, and the dataset authors note substantial attrition across sessions. A standard LMM across all available sessions (*n* = 175 recordings) yields a significant `Group × Session` interaction (*p* = 0.025 at ~2 months; *p* = 0.003 at ~4 months), which on its face suggests alpha recovery. A paired completer and attrition audit shows that this interaction cannot be read as within-subject recovery:
 
 * **Informative attrition:** Sub-acute mTBI participants who dropped out after `ses-01` (*n* = 15) had a 0.51 Hz slower baseline IAF (9.70 Hz) than those who returned for `ses-02` (*n* = 29, 10.21 Hz).
 * **Control drift:** Paired Controls (*n* = 24) showed a downward shift of −0.178 Hz between `ses-01` and `ses-02` (*t* = −3.26, *p* = 0.0034). The cause was not tested; reduced novelty or arousal at repeat visits is one possibility.
@@ -33,7 +33,8 @@ A standard LMM across all available sessions (*n* = 175 recordings) yields a sig
 
 ## Data & Prior Work
 
-* **Dataset:** [copy the citation from the "How to Cite" box on the ds003522 OpenNeuro page]
+* **Dataset:** Cavanagh, J. F., & Quinn, D. (2021). *EEG: Three-Stim Auditory Oddball and Rest in Acute and Chronic TBI* (Version 1.1.0) [Data set]. OpenNeuro. https://doi.org/10.18112/openneuro.ds003522.v1.1.0 (License: CC0)
+* **Original study:** Cavanagh, J. F., Wilson, J. K., Rieger, R. E., Gill, D., Broadway, J. M., Story Remer, J. H., Fratzke, V., Mayer, A. R., & Quinn, D. K. (2019). ERPs predict symptomatic distress and recovery in sub-acute mild traumatic brain injury. *Neuropsychologia*, 132, 107125. https://doi.org/10.1016/j.neuropsychologia.2019.107125
 * **Prior finding replicated:** Nwakamma, M. C., Stillman, A. M., Gabard-Durnam, L. J., Cavanagh, J. F., Hillman, C. H., & Morris, T. P. (2024). Slowing of parameterized resting-state electroencephalography after mild traumatic brain injury. *Neurotrauma Reports*, 5(1), 448–461. https://doi.org/10.1089/neur.2024.0004
 
 ## Repository Structure
